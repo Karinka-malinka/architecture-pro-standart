@@ -1,0 +1,51 @@
+@startuml
+!include <C4/C4_Container>
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+
+title Интернет-банк - Открытие депозитов онлайн
+
+Person(user, "Пользователь", "Клиент банка", $sprite="users")
+Person(manager, "Менеджер бэк-офиса", "Сотрудник банка", $sprite="users")
+
+Boundary(internetBank, "Internet Bank", "Интернет-банк") {
+    Container(web, "Internet Bank", "ASP.NET MVC 4.5",  "Веб-клиент")
+    Container(apiGateway, "Сервис ApiGateway", "go",  "Принимает запрос от клиента, пересылает запрос далее по внутренней сети")
+    Container(monolit, "Monolit", "ASP.NET MVC 4.5",  "Монолит на платформе подрядчика")
+    Container(deposit, "Deposit Service", "go",  "Микросервис для работы с депозитами")
+    ContainerDb(dbIB, "База данных", "MS SQL")
+}
+
+Container(kafka, "Сервис очереди событий", "Kafka", "Предоставляет функционал для передачи событий")
+
+Boundary(absSystem, "АБС", "Автоматизированная банковская система") {
+    Container(abs, "АБС", "Автоматизированная банковская система")
+    Container(absDep, "АБС Deposit Service", "go", "Микросервис для работы с депозитами")
+    ContainerDb(dbABS, "База данных", "Oracle")
+}
+
+System_Ext(telecom, "Система телеком опратора",)
+System(smsgateway, "СМС-шлюз телеком опратора")
+
+Rel(user, web, "Авторизация/Просмотр страницы с депозитами/Подача заявки")
+Rel(web, apiGateway, "Чтение/Отправка данных", "JSON/HTTPs")
+Rel(apiGateway, monolit, "Авторизация", "JSON/HTTPs")
+Rel(apiGateway, deposit, "Чтение данных по депозитам/Отправка заявки на открытие", "JSON/HTTPs")
+
+Rel(monolit, smsgateway, "Отправка СМС", "JSON/HTTPs")
+Rel(monolit, dbIB, "Чтение данных")
+Rel(smsgateway, telecom, "Отправка СМС")
+
+Rel(abs, telecom, "Отправка СМС")
+
+Rel(deposit, dbIB, "Чтение актуальных ставок")
+Rel(abs, dbIB, "Публикация актуальных ставок")
+Rel(deposit, kafka, "Создание заявки на открытие депозита", "JSON")
+Rel(absDep, kafka, "Чтение заявок на открытие депозита", "JSON")
+Rel(absDep, dbABS, "Создание заявки на открытие депозита", "JSON")
+Rel(abs, dbABS, "Чтение/Изменение данных")
+
+Rel(manager, abs, "Обработка заявки на открытие депозита")
+
+@enduml

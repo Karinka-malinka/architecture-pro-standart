@@ -1,0 +1,39 @@
+@startuml
+!include <C4/C4_Container>
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+
+title Интернет-банк - Открытие депозитов онлайн
+
+Person(user, "Пользователь", "Клиент банка", $sprite="users")
+Person(manager, "Сотрудник кол-центра", $sprite="users")
+
+Boundary(internetBank, "Internet Bank", "Интернет-банк") {
+    Container(apiGateway, "Сервис ApiGateway", "go",  "Принимает запрос от клиента, пересылает запрос далее по внутренней сети")
+    Container(deposit, "Deposit Service", "go",  "Микросервис для работы с депозитами")
+    ContainerDb(dbIB, "База данных", "MS SQL")
+}
+
+Boundary(callSystem, "Система кол-центра") {
+    System(callWeb, "Веб-интерфейс", "React.js")
+    System(callBackend, "Бэкенд", "Java Spring Boot")
+    ContainerDb(dbCall, "База данных", "PostgreSQL")
+}
+
+Container(abs, "АБС", "Автоматизированная банковская система")
+
+System_Ext(email, "Почтовый сервер")
+
+Rel(user, manager, "Звонит в кол-центр")
+Rel(manager, callWeb, "Просматривает актуальные ставки")
+Rel(callWeb, callBackend, "Чтение/Отправка данных", "JSON/HTTPs")
+Rel(callBackend, apiGateway, "Чтение/Отправка данных", "JSON/HTTPs")
+Rel(callBackend, dbCall, "Чтение/Изменение данных")
+Rel(apiGateway, deposit, "Чтение ставок по депозитам", "JSON/HTTPs")
+
+Rel(deposit, dbIB, "Чтение актуальных ставок")
+Rel(abs, dbIB, "Публикация актуальных ставок")
+Rel(abs, email, "Отправка письма со ставками в партнерский кол-центр")
+
+@enduml

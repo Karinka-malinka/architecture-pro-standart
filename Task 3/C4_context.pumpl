@@ -1,0 +1,26 @@
+@startuml
+!include <C4/C4_Context>
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+
+title Интернет-банк - Открытие депозитов онлайн
+
+Person(user, "Пользователь", "Клиент банка", $sprite="users")
+Person(manager, "Менеджер бэк-офиса", "Сотрудник банка", $sprite="users")
+
+System(internetBank, "Internet Bank")
+System(abs, "АБС", "Автоматизированная банковская система")
+
+System_Ext(telecom, "Система телеком опратора")
+
+Rel(user, internetBank, "Авторизация/Просмотр страницы с депозитами/Подача заявки")
+Rel(internetBank, telecom, "Отправка СМС")
+Rel(abs, telecom, "Отправка СМС")
+Rel(telecom, user, "Отправка СМС")
+
+Rel(abs, internetBank, "Публикация актуальных ставок")
+Rel(internetBank, abs, "Создание заявки на открытие депозита")
+Rel(manager, abs, "Обработка заявки на открытие депозита")
+
+@enduml
