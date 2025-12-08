@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Context>
+
+!define FONTAWESOME https://raw.githubusercontent.com/tupadr3/plantuml-icon-font-sprites/master/font-awesome-5
+!include FONTAWESOME/users.puml
+
+title Передача ставок в кол-центр
+
+Person(user, "Пользователь", "Клиент банка", $sprite="users")
+Person(manager, "Сотрудник кол-центра", $sprite="users")
+
+System(call, "Система кол-центра")
+System(internetBank, "Internet Bank")
+
+Rel(user, manager, "Звонит в кол-центр")
+Rel(manager, call, "Просматривает актуальные ставки")
+
+Rel(call, internetBank, "Запрашивает актуальные ставки")
+
+@enduml
